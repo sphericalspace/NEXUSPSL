@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
   <title>NEXUSPSL</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="analysis.js"></script>
@@ -30,6 +31,7 @@
         <div class="viewport" id="viewport">
           <video id="video" playsinline muted></video>
           <canvas id="overlay"></canvas>
+
           <div id="empty">
             <strong>Awaiting input</strong>
             <span>Start the camera or upload an image.</span>
@@ -39,6 +41,7 @@
         <div class="controls">
           <button class="primary" id="start">Start camera</button>
           <button id="stop" disabled>Stop</button>
+
           <label class="upload">
             Upload image
             <input id="file" type="file" accept="image/*">
@@ -48,25 +51,29 @@
 
       <div class="panel result">
         <div class="panel-heading">
-          <h2>Reference score</h2>
+          <h2>Analysis status</h2>
           <span id="tracking">WAITING</span>
         </div>
 
         <div class="score-area">
           <div class="score-ring" id="ring">
             <div class="score-inner">
-              <strong id="score">—<small>/10</small></strong>
-              <span>SCORE</span>
+              <strong id="score">—</strong>
+              <span>DIMENSIONS</span>
             </div>
           </div>
+
           <p id="caption">Waiting for landmarks</p>
         </div>
 
         <div class="count">
-          <span>REFERENCES MEASURED</span>
-          <strong id="count">0 / 12</strong>
+          <span>MEASUREMENTS DETECTED</span>
+          <strong id="count">0 / 19</strong>
         </div>
-        <div class="meter"><div id="meter"></div></div>
+
+        <div class="meter">
+          <div id="meter"></div>
+        </div>
       </div>
     </section>
 
@@ -75,8 +82,11 @@
         <h2>Measurements</h2>
         <span>GEOMETRY</span>
       </div>
+
       <div class="grid" id="metrics">
-        <p class="placeholder">Measurements appear when a face is detected.</p>
+        <p class="placeholder">
+          Measurements appear when a face is detected.
+        </p>
       </div>
     </section>
 

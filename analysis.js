@@ -10,20 +10,27 @@ const video = $("video");
 const canvas = $("overlay");
 const ctx = canvas.getContext("2d");
 
-const referenceBands = {
-  "fWHR": [1.80, null],
-  "Cheekbone / jaw width": [1.35, 1.35],
-  "Mouth / nose width": [1.50, 1.62],
-  "Nose / cheekbone width": [null, 0.286],
-  "Midface ratio": [1.00, 1.10],
-  "Canthal tilt": [4.0, 6.0],
-  "Palpebral fissure ratio": [3.0, 3.5],
-  "Eye separation ratio": [0.45, 0.47],
-  "Eye-mouth-eye angle": [47.0, 50.0],
-  "Eyebrow tilt": [5.0, 6.0],
-  "Lower / upper lip": [1.62, 1.62],
-  "Chin / philtrum": [2.0, 2.25]
-};
+const metricNames = [
+  "fWHR",
+  "Cheekbone / jaw width",
+  "Mouth / nose width",
+  "Nose / cheekbone width",
+  "Midface ratio",
+  "Canthal tilt",
+  "Palpebral fissure ratio",
+  "Eye separation ratio",
+  "Eye-mouth-eye angle",
+  "Eyebrow tilt",
+  "Lower / upper lip",
+  "Chin / philtrum",
+  "Face height / width",
+  "Nose length / face height",
+  "Mouth width / face width",
+  "Jaw width / face width",
+  "Eye spacing / eye width",
+  "Chin height / face height",
+  "Philtrum / face height"
+];
 
 let landmarker;
 let stream;
@@ -54,7 +61,8 @@ async function loadModel(mode) {
 
     const options = {
       baseOptions: {
-        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
         delegate: "GPU"
       },
       runningMode: mode,
@@ -62,13 +70,22 @@ async function loadModel(mode) {
     };
 
     try {
-      landmarker = await FaceLandmarker.createFromOptions(vision, options);
+      landmarker = await FaceLandmarker.createFromOptions(
+        vision,
+        options
+      );
     } catch {
       options.baseOptions.delegate = "CPU";
-      landmarker = await FaceLandmarker.createFromOptions(vision, options);
+
+      landmarker = await FaceLandmarker.createFromOptions(
+        vision,
+        options
+      );
     }
   } else {
-    await landmarker.setOptions({ runningMode: mode });
+    await landmarker.setOptions({
+      runningMode: mode
+    });
   }
 }
 
@@ -111,60 +128,110 @@ function getMeasurements(p) {
     angle(mouth, middle(p[362], p[263]));
 
   const values = {
-    "fWHR": ratio(faceWidth, distance(brow, mouth)),
-    "Cheekbone / jaw width": ratio(faceWidth, jawWidth),
-    "Mouth / nose width": ratio(mouthWidth, noseWidth),
-    "Nose / cheekbone width": ratio(noseWidth, faceWidth),
-    "Midface ratio": ratio(midfaceHeight, distance(noseBase, p[152])),
-    "Canthal tilt": Math.abs(
-      (angle(p[33], p[133]) + angle(p[362], p[263])) / 2
+    "fWHR": ratio(
+      faceWidth,
+      distance(brow, mouth)
     ),
-    "Palpebral fissure ratio": ratio(eyeWidth, eyeHeight),
-    "Eye separation ratio": ratio(eyeSeparation, faceWidth),
-    "Eye-mouth-eye angle": Math.abs(eyeAngle),
-    "Eyebrow tilt": Math.abs(
-      (angle(p[70], p[105]) + angle(p[300], p[334])) / 2
-    ),
-    "Lower / upper lip": ratio(lowerLip, upperLip),
-    "Chin / philtrum": ratio(chin, philtrum),
 
-    "Face height / width": ratio(faceHeight, faceWidth),
-    "Nose length / face height": ratio(noseLength, faceHeight),
-    "Mouth width / face width": ratio(mouthWidth, faceWidth),
-    "Jaw width / face width": ratio(jawWidth, faceWidth),
-    "Eye spacing / eye width": ratio(eyeSeparation, eyeWidth),
-    "Chin height / face height": ratio(chin, faceHeight),
-    "Philtrum / face height": ratio(philtrum, faceHeight)
+    "Cheekbone / jaw width": ratio(
+      faceWidth,
+      jawWidth
+    ),
+
+    "Mouth / nose width": ratio(
+      mouthWidth,
+      noseWidth
+    ),
+
+    "Nose / cheekbone width": ratio(
+      noseWidth,
+      faceWidth
+    ),
+
+    "Midface ratio": ratio(
+      midfaceHeight,
+      distance(noseBase, p[152])
+    ),
+
+    "Canthal tilt": Math.abs(
+      (
+        angle(p[33], p[133]) +
+        angle(p[362], p[263])
+      ) / 2
+    ),
+
+    "Palpebral fissure ratio": ratio(
+      eyeWidth,
+      eyeHeight
+    ),
+
+    "Eye separation ratio": ratio(
+      eyeSeparation,
+      faceWidth
+    ),
+
+    "Eye-mouth-eye angle": Math.abs(eyeAngle),
+
+    "Eyebrow tilt": Math.abs(
+      (
+        angle(p[70], p[105]) +
+        angle(p[300], p[334])
+      ) / 2
+    ),
+
+    "Lower / upper lip": ratio(
+      lowerLip,
+      upperLip
+    ),
+
+    "Chin / philtrum": ratio(
+      chin,
+      philtrum
+    ),
+
+    "Face height / width": ratio(
+      faceHeight,
+      faceWidth
+    ),
+
+    "Nose length / face height": ratio(
+      noseLength,
+      faceHeight
+    ),
+
+    "Mouth width / face width": ratio(
+      mouthWidth,
+      faceWidth
+    ),
+
+    "Jaw width / face width": ratio(
+      jawWidth,
+      faceWidth
+    ),
+
+    "Eye spacing / eye width": ratio(
+      eyeSeparation,
+      eyeWidth
+    ),
+
+    "Chin height / face height": ratio(
+      chin,
+      faceHeight
+    ),
+
+    "Philtrum / face height": ratio(
+      philtrum,
+      faceHeight
+    )
   };
 
   for (const key in values) {
-    if (!Number.isFinite(values[key])) delete values[key];
+    if (!Number.isFinite(values[key])) {
+      delete values[key];
+    }
   }
 
   return values;
-}
-
-function getReferenceScore(value, [low, high]) {
-  let deviation = 0;
-
-  if (low !== null && high !== null && low === high) {
-    deviation = Math.abs(value - low) / Math.max(Math.abs(low) * 0.05, 0.001);
-  } else if (low !== null && high !== null) {
-    const scale = Math.max(
-      Math.abs((low + high) / 2) * 0.05,
-      (high - low) * 0.25,
-      0.001
-    );
-
-    if (value < low) deviation = (low - value) / scale;
-    if (value > high) deviation = (value - high) / scale;
-  } else if (low !== null && value < low) {
-    deviation = (low - value) / Math.max(Math.abs(low) * 0.05, 0.001);
-  } else if (high !== null && value > high) {
-    deviation = (value - high) / Math.max(Math.abs(high) * 0.05, 0.001);
-  }
-
-  return Math.max(0, Math.min(10, 10 * Math.exp(-1.5 * deviation)));
 }
 
 function drawOverlay(points, width, height) {
@@ -172,20 +239,37 @@ function drawOverlay(points, width, height) {
   canvas.height = height;
 
   ctx.clearRect(0, 0, width, height);
+
   ctx.strokeStyle = "rgba(84,184,237,.85)";
   ctx.fillStyle = "#8edcff";
   ctx.lineWidth = Math.max(1.2, width / 900);
 
   const lines = [
-    [234, 454], [172, 397], [129, 358],
-    [61, 291], [33, 133], [362, 263],
-    [105, 334], [168, 2], [13, 14], [152, 168]
+    [234, 454],
+    [172, 397],
+    [129, 358],
+    [61, 291],
+    [33, 133],
+    [362, 263],
+    [105, 334],
+    [168, 2],
+    [13, 14],
+    [152, 168]
   ];
 
   for (const [a, b] of lines) {
     ctx.beginPath();
-    ctx.moveTo(points[a].x * width, points[a].y * height);
-    ctx.lineTo(points[b].x * width, points[b].y * height);
+
+    ctx.moveTo(
+      points[a].x * width,
+      points[a].y * height
+    );
+
+    ctx.lineTo(
+      points[b].x * width,
+      points[b].y * height
+    );
+
     ctx.stroke();
   }
 
@@ -197,6 +281,7 @@ function drawOverlay(points, width, height) {
 
   for (const i of dots) {
     ctx.beginPath();
+
     ctx.arc(
       points[i].x * width,
       points[i].y * height,
@@ -204,36 +289,34 @@ function drawOverlay(points, width, height) {
       0,
       Math.PI * 2
     );
+
     ctx.fill();
   }
 }
 
 function showResults(values) {
-  const references = Object.entries(referenceBands)
-    .filter(([name]) => Number.isFinite(values[name]));
+  const entries = Object.entries(values);
+  const count = entries.length;
 
-  if (!references.length) return;
+  if (!count) return;
 
-  const score = references.reduce(
-    (sum, [name, band]) => sum + getReferenceScore(values[name], band),
-    0
-  ) / references.length;
+  $("score").textContent = count;
+  $("count").textContent = `${count} / ${metricNames.length}`;
 
-  $("score").innerHTML = `${score.toFixed(1)}<small>/10</small>`;
-  $("count").textContent = `${references.length} / 12`;
-  $("meter").style.width = `${references.length / 12 * 100}%`;
+  $("meter").style.width =
+    `${count / metricNames.length * 100}%`;
 
   $("ring").style.background =
-    `conic-gradient(var(--blue) ${score * 36}deg, #203344 ${score * 36}deg)`;
+    `conic-gradient(var(--blue) ${count / metricNames.length * 360}deg, #203344 0deg)`;
 
-  $("caption").textContent = "Average match to measurable reference bands";
+  $("caption").textContent =
+    "Facial landmark measurements detected";
+
   $("tracking").textContent = "TRACKING";
 
   $("metrics").replaceChildren();
 
-  for (const [name, value] of Object.entries(values)) {
-    const isReference = Object.hasOwn(referenceBands, name);
-
+  for (const [name, value] of entries) {
     const card = document.createElement("article");
     card.className = "metric";
 
@@ -246,9 +329,7 @@ function showResults(values) {
 
     const tag = document.createElement("span");
     tag.className = "metric-tag";
-    tag.textContent = isReference
-      ? `REF · ${getReferenceScore(value, referenceBands[name]).toFixed(1)}/10`
-      : "MEASURED";
+    tag.textContent = "MEASURED";
 
     heading.append(title, tag);
 
@@ -257,6 +338,7 @@ function showResults(values) {
     number.textContent = value.toFixed(3);
 
     card.append(heading, number);
+
     $("metrics").append(card);
   }
 }
@@ -269,7 +351,9 @@ function analyse(source, live = false) {
   if (!result.faceLandmarks.length) {
     $("tracking").textContent = "NO FACE";
     $("caption").textContent = "No landmarks detected";
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     return;
   }
 
@@ -292,12 +376,18 @@ function stopCamera() {
   }
 
   stream = null;
+
   video.pause();
   video.srcObject = null;
   video.style.display = "none";
 
+  $("viewport").classList.remove("camera-live");
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
   $("start").disabled = false;
   $("stop").disabled = true;
+
   $("feedStatus").textContent = "NO SIGNAL";
   $("status").textContent = "SYSTEM IDLE";
 }
@@ -314,28 +404,45 @@ function liveLoop() {
 
 $("start").addEventListener("click", async () => {
   try {
-    await loadModel("VIDEO");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error(
+        "Camera requires HTTPS or localhost."
+      );
+    }
+
+    $("start").disabled = true;
 
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user" },
+      video: {
+        facingMode: "user"
+      },
       audio: false
     });
 
+    await loadModel("VIDEO");
+
     $("viewport").querySelector("img")?.remove();
+
     $("empty").style.display = "none";
+
+    $("viewport").classList.add("camera-live");
 
     video.srcObject = stream;
     video.style.display = "block";
+
     await video.play();
 
-    $("start").disabled = true;
     $("stop").disabled = false;
+
     $("feedStatus").textContent = "LIVE";
     $("tracking").textContent = "SEARCHING";
     $("status").textContent = "LIVE ANALYSIS";
 
     liveLoop();
+
   } catch (error) {
+    stopCamera();
+
     $("status").textContent = "ERROR";
     $("caption").textContent = error.message;
   }
@@ -345,13 +452,25 @@ $("stop").addEventListener("click", stopCamera);
 
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
+
   if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    $("caption").textContent = "Please select an image.";
+    return;
+  }
 
   try {
     stopCamera();
+
+    $("status").textContent = "LOADING IMAGE";
+
     await loadModel("IMAGE");
 
-    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    if (imageUrl) {
+      URL.revokeObjectURL(imageUrl);
+    }
+
     imageUrl = URL.createObjectURL(file);
 
     const img = new Image();
@@ -363,6 +482,7 @@ $("file").addEventListener("change", async event => {
         "position:absolute;width:100%;height:100%;object-fit:contain;display:block";
 
       $("viewport").append(img);
+
       $("empty").style.display = "none";
 
       $("feedStatus").textContent = "IMAGE";
@@ -370,6 +490,7 @@ $("file").addEventListener("change", async event => {
       $("status").textContent = "IMAGE ANALYSIS";
 
       analyse(img);
+
       URL.revokeObjectURL(imageUrl);
       imageUrl = null;
     };
@@ -380,13 +501,20 @@ $("file").addEventListener("change", async event => {
     };
 
     img.src = imageUrl;
+
   } catch (error) {
     $("status").textContent = "ERROR";
     $("caption").textContent = error.message;
   }
+
+  event.target.value = "";
 });
 
 window.addEventListener("beforeunload", () => {
   stopCamera();
   landmarker?.close();
+
+  if (imageUrl) {
+    URL.revokeObjectURL(imageUrl);
+  }
 });

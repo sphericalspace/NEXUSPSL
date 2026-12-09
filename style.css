@@ -43,7 +43,9 @@ header {
   text-decoration: none;
 }
 
-header span, .panel-heading span, footer {
+header span,
+.panel-heading span,
+footer {
   font: 10px "DM Mono", monospace;
   color: var(--muted);
 }
@@ -104,7 +106,8 @@ h1 span {
   border-radius: 8px;
 }
 
-video, .viewport img {
+video,
+.viewport img {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -118,6 +121,12 @@ video, .viewport img {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+}
+
+/* Mirror camera and landmarks together */
+#viewport.camera-live video,
+#viewport.camera-live #overlay {
+  transform: scaleX(-1);
 }
 
 #empty {
@@ -141,7 +150,8 @@ video, .viewport img {
   margin-top: 14px;
 }
 
-button, .upload {
+button,
+.upload {
   padding: 10px 14px;
   border: 1px solid #29445a;
   border-radius: 7px;
@@ -191,7 +201,7 @@ button:disabled {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: conic-gradient(var(--blue) 0deg, #203344 0deg);
+  background: conic-gradient(var(--blue) 100%, #203344 100%);
 }
 
 .score-inner {
@@ -208,11 +218,6 @@ button:disabled {
 .score-inner strong {
   font-size: 52px;
   letter-spacing: -3px;
-}
-
-.score-inner small {
-  font-size: 15px;
-  color: var(--muted);
 }
 
 .score-inner span {
@@ -251,6 +256,7 @@ button:disabled {
   height: 100%;
   width: 0;
   background: var(--blue);
+  transition: width .2s ease;
 }
 
 .measurements {
